@@ -1,0 +1,10 @@
+{
+  "name": "dreamhouse",
+  "private": true,
+  "scripts": {
+    "test": "node tests/check-motion.cjs && node tests/check-calendar.cjs && node tests/check-hearth.cjs && node tests/check-audio.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

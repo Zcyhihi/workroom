@@ -1,0 +1,630 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>栖时小屋</title><style>body{margin:0;padding:clamp(6px,2vw,28px);background:#ece4d5}#warm-house-concept{max-width:1080px;margin:auto}</style><body><div id="warm-house-concept" aria-label="栖时：像素专注小屋交互示意">
+  <style>
+    #warm-house-concept{--wh-bg:light-dark(#f6f0e5,#252b2a);--wh-ink:light-dark(#35483d,#eee5d6);--wh-soft:light-dark(#e9e0d1,#343c36);--wh-muted:light-dark(#657366,#b8c1b5);--wh-accent:light-dark(#315c48,#bfd1ab);--wh-on:light-dark(#fff8e9,#20332a);font-family:"Microsoft YaHei",system-ui,sans-serif;color:var(--wh-ink);width:100%;font-size:14px;line-height:1.6}
+    #warm-house-concept *{box-sizing:border-box}
+    #warm-house-concept .wh-app{background:var(--wh-bg);border-radius:10px;overflow:hidden}
+    #warm-house-concept .wh-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;gap:12px;flex-wrap:wrap}
+    #warm-house-concept .wh-brand{font-size:22px;font-weight:500;letter-spacing:3px}
+    #warm-house-concept .wh-small{font-size:12px;color:var(--wh-muted)}
+    #warm-house-concept .wh-clock{text-align:right;font-variant-numeric:tabular-nums}
+    #warm-house-concept .wh-clock strong{font-size:22px;font-weight:400}
+    #warm-house-concept .wh-grid{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:0}
+    #warm-house-concept .wh-scene{min-width:0;background:#273c3c;display:flex;align-items:center;position:relative}
+    #warm-house-concept canvas{width:100%;height:auto;display:block;image-rendering:pixelated;aspect-ratio:7/4}
+    #warm-house-concept .wh-side{padding:24px 20px;display:flex;flex-direction:column;justify-content:center;gap:14px;background:var(--wh-soft)}
+    #warm-house-concept .wh-side p{margin:0}
+    #warm-house-concept .wh-label{font-size:12px;letter-spacing:1px;color:var(--wh-muted)}
+    #warm-house-concept .wh-timer{font-size:42px;line-height:1.2;font-weight:400;font-variant-numeric:tabular-nums}
+    #warm-house-concept button,#warm-house-concept select{font:inherit;min-height:38px;border-radius:5px;border:1px solid var(--wh-muted);padding:6px 10px;background:var(--wh-bg);color:var(--wh-ink)}
+    #warm-house-concept button[aria-pressed="true"],#warm-house-concept .wh-main{background:var(--wh-accent);color:var(--wh-on);border-color:var(--wh-accent)}
+    #warm-house-concept .wh-foot{padding:16px 24px;display:grid;gap:12px}
+    #warm-house-concept .wh-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #warm-house-concept .wh-audio{padding-top:10px;border-top:1px solid var(--wh-soft);gap:12px}
+    #warm-house-concept #wh-volume{width:92px;accent-color:var(--wh-accent)}
+    #warm-house-concept .wh-spacer{flex:1}
+    #warm-house-concept label{display:flex;align-items:center;gap:8px}
+    #warm-house-concept .wh-note{font-size:12px;color:var(--wh-muted);min-height:20px}
+    #warm-house-concept .wh-side .wh-hint{font-size:13px;min-height:42px;color:var(--wh-muted)}
+    @media(max-width:720px){#warm-house-concept .wh-grid{grid-template-columns:1fr}#warm-house-concept .wh-side{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:16px 20px}#warm-house-concept .wh-timer{grid-column:2;grid-row:1/3;font-size:34px}#warm-house-concept .wh-hint{grid-column:1/-1}#warm-house-concept .wh-main{grid-column:1/-1}#warm-house-concept .wh-head,#warm-house-concept .wh-foot{padding:14px 16px}}
+    @media(pointer:coarse){#warm-house-concept button,#warm-house-concept select{min-height:44px}}
+    #warm-house-concept .wh-stage{width:100%;position:relative}
+    #warm-house-concept #wh-hotspot{position:absolute;left:23.7%;top:27%;width:8.5%;height:17%;padding:0;min-height:0;background:transparent;border:0;cursor:pointer}
+    #warm-house-concept #wh-hotspot:hover,#warm-house-concept #wh-hotspot:focus-visible{outline:2px dashed #ffd893;outline-offset:-2px}
+    #wh-calendar{color:#493b35;background:#fff1d2;border:4px solid #876346;border-top:9px solid #aa5946;border-radius:8px;width:min(400px,94%);box-sizing:border-box;padding:16px 18px;box-shadow:0 12px 40px #31272255}
+    #wh-calendar::backdrop{background:#26202788}
+    #wh-calendar .wh-calhead,#wh-calendar .wh-month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    #wh-calendar .wh-month-nav strong{font-size:20px}
+    #wh-calendar .weeknames,#wh-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px}
+    #wh-calendar .weeknames{color:#705e49;font-size:12px;margin:8px 0}
+    #warm-house-concept #wh-calendar button{min-height:32px;cursor:pointer;background:#f6e7c9;color:#4c4035;border-color:#cdb894}
+    #warm-house-concept #wh-days button{position:relative;padding:3px 1px 7px;border:0;min-height:34px}
+    #warm-house-concept #wh-days button[aria-current=date]{box-shadow:inset 0 0 0 2px #b48c5b}
+    #warm-house-concept #wh-days button[aria-pressed=true]{background:#456753;color:#fff4d9}
+    #wh-days .logged:after{content:'';position:absolute;bottom:3px;left:calc(50% - 2px);width:4px;height:4px;background:currentColor;border-radius:50%}
+    #wh-readout{padding-top:10px;border-top:1px dashed #bea581;font-size:14px}
+    #wh-calendar:not([open]){display:none}
+  </style>
+  <div class="wh-app">
+    <div class="wh-head">
+      <div><div class="wh-brand">栖时 <span class="wh-small">WARM HOUSE</span></div><div class="wh-small">一间陪你专注，也提醒你休息的小屋</div></div>
+      <div class="wh-clock"><strong id="wh-clock">--:--</strong><div class="wh-small" id="wh-date">北京时间 · 根据设备时钟</div></div>
+    </div>
+    <div class="wh-grid">
+      <div class="wh-scene"><div class="wh-stage"><button id="wh-hotspot" aria-label="打开墙上挂历"></button><canvas id="wh-canvas" width="560" height="320" role="img" aria-label="温暖的像素木屋：窗外森林，室内有壁炉、地毯、书桌和主人公。">像素小屋场景示意</canvas></div></div>
+      <div class="wh-side" aria-live="polite">
+        <p class="wh-label" id="wh-mode-label">回到自己的节奏</p>
+        <p id="wh-task">今天，写完这一页。</p>
+        <div class="wh-timer" id="wh-timer">45:00</div>
+        <p class="wh-hint" id="wh-hint">窗外可以下雨。桌前，留给眼下这一件事。</p>
+        <button class="wh-main cursor-interaction" id="wh-action">坐到书桌前</button>
+        <div class="wh-small" id="wh-session-note">专注 45 分钟 · 休息 5 分钟</div>
+      </div>
+    </div>
+    <div class="wh-foot">
+      <div class="wh-row" aria-label="预览场景状态">
+        <button id="wh-journal" class="cursor-interaction">墙上挂历</button>
+        <span class="wh-spacer"></span>
+        <label>窗外<select id="wh-weather" aria-label="预览天气"><option value="rain">细雨</option><option value="snow">落雪</option><option value="clear">晴天</option></select></label>
+        <label>光线<select id="wh-light" aria-label="预览昼夜"><option value="auto">随北京时间</option><option value="day">白昼</option><option value="dusk">黄昏</option><option value="night">夜晚</option></select></label>
+      </div>
+      <div class="wh-row">
+        <button class="cursor-interaction" id="wh-fire" aria-pressed="true">壁炉：点亮</button>
+        <button class="cursor-interaction" id="wh-window" aria-pressed="false">窗户：关闭</button>
+        <button id="wh-water">去喝水</button>
+      </div>
+      <div class="wh-row wh-audio">
+        <button id="wh-audio" aria-pressed="false">开启声音</button>
+        <label>音量<input id="wh-volume" type="range" min="0" max="100" value="42"></label>
+        <span class="wh-note" id="wh-sound" role="status"></span>
+      </div>
+      <div class="wh-note">点地板走动，点家具互动。<span id="wh-motion" role="status"></span></div>
+    </div>
+  </div>
+  <dialog id="wh-calendar" aria-labelledby="wh-month">
+    <div class="wh-calhead"><b>小屋挂历</b><button id="wh-close" aria-label="关闭挂历">关闭</button></div>
+    <div class="wh-month-nav"><button data-step="-1" aria-label="上个月">‹</button><strong id="wh-month"></strong><button data-step="1" aria-label="下个月">›</button></div>
+    <div class="weeknames" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="wh-days"></div>
+    <p id="wh-readout"></p><button id="wh-today">回到今天</button>
+  </dialog>
+  <script src="assets/audio/recordings.js"></script>
+  <script src="assets/audio/soundscape.js"></script>
+  <script>
+  (()=>{
+    const root=document.getElementById('warm-house-concept');
+    const $=s=>root.querySelector(s);
+    const canvas=$('#wh-canvas'),ctx=canvas.getContext('2d');
+    const scene=document.createElement('canvas');scene.width=560;scene.height=320;
+    const g=scene.getContext('2d');
+    const state={mode:'home',weather:'rain',light:'auto',fire:true,window:false};
+    const syncAudio=createCabinAudio(root,state);
+    const valid={mode:['home','focus','rest'],weather:['rain','snow','clear'],light:['auto','day','dusk','night']};
+    function restore(value){const x=value?.privateContent;if(!x)return;for(const k of Object.keys(valid))if(valid[k].includes(x[k]))state[k]=x[k];for(const k of ['fire','window'])if(typeof x[k]==='boolean')state[k]=x[k];}
+    const DAY=86400000, OFFSET=8*3600000, SESSION=45*60000;
+    let days={},started=0,breakUntil=0,revision=0;
+    function hydrate(saved){
+      if(!saved||(saved.revision||0)<revision)return;
+      restore({privateContent:saved});
+      days={...(saved.days||{})};started=Number(saved.started)||0;breakUntil=Number(saved.breakUntil)||0;
+      revision=Number(saved.revision)||0;
+      if(state.mode==='focus'&&!started||state.mode==='rest'&&!breakUntil)state.mode='home';
+    }
+    try{hydrate(JSON.parse(localStorage.getItem('warm-house-journal-v2')));}catch{}
+    hydrate(window.openai?.widgetState?.privateContent);
+    // 所有位置以人物脚底为基准。每件家具独立声明点击区域、站位、朝向。
+    const room = {
+      floor:[46,164,515,292],
+      obstacles:[[46,165,137,196],[62,228,124,282],[358,162,503,218],[365,232,408,277],[479,249,515,282]],
+      objects:{
+        window:{area:[178,57,350,156],spot:[263,171],face:'up',duration:1300,label:'走到窗前'},
+        fire:{area:[52,65,133,190],spot:[142,200],face:'left',duration:1600,label:'照料壁炉'},
+        armchair:{area:[62,207,124,282],spot:[94,286],face:'down',label:'走到炉边的扶手椅前'},
+        calendar:{area:[137,89,175,140],spot:[154,165],face:'up',duration:850,label:'翻看挂历'},
+        desk:{area:[357,127,505,219],spot:[431,224],face:'up',duration:1050,label:'走向书桌'},
+        water:{area:[363,224,407,278],spot:[359,259],face:'right',duration:2200,label:'去喝一杯水'}
+      }
+    };
+    const actor={x:260,y:251,face:'down',stride:0,pose:'idle',progress:0};
+    let journey=null, lastFrame=performance.now(), camera=0, sash=Number(state.window), seat=0;
+    let seatTarget=0,animTime=0,stepDistance=0,armchairSit=0;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    const within=(x,y,[left,top,right,bottom])=>x>=left&&x<=right&&y>=top&&y<=bottom;
+    const walkable=(x,y)=>within(x,y,room.floor)&&!room.obstacles.some(box=>within(x,y,box));
+    const ease=t=>t*t*(3-2*t);
+    function clearLine(a,b){
+      const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/2);
+      for(let i=1;i<=n;i++)if(!walkable(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n))return false;
+      return true;
+    }
+    function routeTo(x,y){
+      const start={x:actor.x,y:actor.y},end={x,y};
+      if(!walkable(x,y))return null;
+      if(clearLine(start,end))return [end];
+      const grid=6, key=p=>p.x+','+p.y;
+      const nearest=p=>{
+        const base={x:Math.round(p.x/grid)*grid,y:Math.round(p.y/grid)*grid};
+        const candidates=[];
+        for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)candidates.push({x:base.x+i*grid,y:base.y+j*grid});
+        return candidates.filter(q=>walkable(q.x,q.y)&&clearLine(p,q)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+      };
+      const first=nearest(start),goal=nearest(end);
+      if(!first||!goal)return null;
+      const queue=[first],prev=new Map([[key(first),null]]);
+      for(let i=0;i<queue.length;i++){
+        const p=queue[i];
+        if(key(p)===key(goal)){
+          const path=[end];for(let q=p;q;q=prev.get(key(q)))path.unshift(q);
+          const corners=[];let from=start;
+          for(let j=0;j<path.length;){let last=j;while(last+1<path.length&&clearLine(from,path[last+1]))last++;from=path[last];corners.push(from);j=last+1;}
+          return corners;
+        }
+        for(const [dx,dy] of [[grid,0],[-grid,0],[0,grid],[0,-grid]]){
+          const q={x:p.x+dx,y:p.y+dy};
+          if(!prev.has(key(q))&&walkable(q.x,q.y)&&clearLine(p,q)){prev.set(key(q),p);queue.push(q);}
+        }
+      }
+      return null;
+    }
+    function requestAction(id,point){
+      if(state.mode==='focus'){if(id==='calendar')openCalendar();return;}
+      if(seat>0.01||journey?.committed||journey?.id===id&&id!=='walk'||actor.pose==='armchair'&&id==='armchair')return;
+      const obj=room.objects[id],lighting=id==='fire'&&!state.fire;
+      // 两个引火点都在炉台前的同一条通道，靠近哪边就从哪边伸手。
+      const fromLeft=actor.x<94;
+      const target=lighting?[fromLeft?74:114,202]:point||obj?.spot;
+      if(!target)return;
+      const path=routeTo(...target);if(!path)return;
+      journey={id,path,elapsed:0,committed:false};
+      if(id==='fire')journey.lighting=lighting;
+      journey.face=lighting&&fromLeft?'right':obj?.face;
+      if(actor.pose!=='walk')actor.stride=0;
+      actor.pose='walk';actor.progress=0;
+      $('#wh-motion').textContent=id==='fire'?(lighting?'走到炉口，用长火柴引燃木柴':'走近炉边，拨动黄铜把手'):obj?.label||'走过去';
+    }
+    function seated(){return {x:431,y:194};}
+    function syncPose(){
+      if(state.mode==='focus'){journey=null;armchairSit=0;actor.x=431;actor.y=224;actor.face='up';seatTarget=1;seat=1;camera=1;actor.pose='write';}
+      else if(seatTarget===1){seatTarget=0;actor.pose='rise';}
+    }
+    function actionContact(id){
+      if(id==='window')set(id,!state.window);
+      if(id==='fire')set(id,journey.lighting);
+      if(id==='calendar')openCalendar();
+      if(id==='desk'){started=Date.now();breakUntil=0;state.mode='focus';seatTarget=1;save();render();}
+    }
+    function advance(dt){
+      animTime+=dt;
+      sash+=Math.sign(Number(state.window)-sash)*Math.min(Math.abs(Number(state.window)-sash),dt*1.85);
+      const previousSeat=seat;
+      seat+=Math.sign(seatTarget-seat)*Math.min(Math.abs(seatTarget-seat),dt*1.6);
+      camera+=Math.sign(seatTarget-camera)*Math.min(Math.abs(seatTarget-camera),dt*1.05);
+      if(actor.pose==='rise'&&seat===0&&previousSeat>0){
+        actor.pose='idle';requestAction('water');
+      }
+      $('#wh-hotspot').hidden=camera>0.01||state.mode==='focus';
+      if(actor.pose==='armchair')armchairSit=Math.min(1,armchairSit+dt*1.6);
+      else if(armchairSit>0){armchairSit=Math.max(0,armchairSit-dt*2);return;}
+      if(!journey)return;
+      const j=journey;
+      if(j.path.length){
+        let travel=dt*80;
+        while(travel>0&&j.path.length){
+          const next=j.path[0],dx=next.x-actor.x,dy=next.y-actor.y,d=Math.hypot(dx,dy);
+          if(d<0.02){j.path.shift();continue;}
+          const step=Math.min(d,travel);actor.x+=dx*step/d;actor.y+=dy*step/d;stepDistance+=step;travel-=step;
+          actor.stride=Math.min(1,actor.stride+step/8,j.path.length===1?(d-step)/8:1);
+          actor.face=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+          if(step===d)j.path.shift();
+        }
+        if(j.path.length)return;
+        if(j.id==='walk'){journey=null;actor.pose='idle';$('#wh-motion').textContent='';return;}
+        actor.face=j.face;actor.pose=j.id;
+        if(j.id==='armchair'){journey=null;$('#wh-motion').textContent='坐在炉边扶手椅上 · 点地面起身';return;}
+      }
+      j.elapsed+=dt*1000;actor.progress=Math.min(1,j.elapsed/room.objects[j.id].duration);
+      const contact=j.id==='fire' ? (j.lighting ? 0.54 : 0.68) : j.id==='water' ? .23 : .42;
+      if(!j.committed&&actor.progress>=contact){j.committed=true;actionContact(j.id);}
+      if(actor.progress>=1){journey=null;actor.pose=state.mode==='focus'?'write':'idle';$('#wh-motion').textContent='';}
+    }
+    function projectPoint(event){
+      const bounds=canvas.getBoundingClientRect(),u=(event.clientX-bounds.left)/bounds.width,v=(event.clientY-bounds.top)/bounds.height;
+      const z=ease(camera);return [278*z+u*(560-278*z),60*z+v*(320-159*z)];
+    }
+    function sceneTarget(x,y){return Object.keys(room.objects).find(id=>within(x,y,room.objects[id].area));}
+    canvas.addEventListener('click',event=>{
+      const point=projectPoint(event),id=sceneTarget(...point);
+      if(id)requestAction(id);else requestAction('walk',point);
+    });
+    canvas.addEventListener('pointermove',event=>{
+      const p=projectPoint(event);canvas.style.cursor=state.mode==='focus'?'default':sceneTarget(...p)?'pointer':walkable(...p)?'crosshair':'default';
+    });
+    function animate(now){
+      if(!root.isConnected)return;
+      const dt=(now-lastFrame)/1000;
+      if(!document.hidden&&dt>=1/30){
+        advance(Math.min(.09,dt));draw();lastFrame=now;
+      }
+      requestAnimationFrame(animate);
+    }
+    document.addEventListener('visibilitychange',()=>{lastFrame=performance.now();if(!document.hidden)clockTick();});
+
+    function dayKey(stamp){return new Date(stamp+OFFSET).toISOString().slice(0,10);}
+    function splitTime(start,end,totals){
+      while(start<end){const edge=Math.min(end,(Math.floor((start+OFFSET)/DAY)+1)*DAY-OFFSET);
+        const key=dayKey(start);totals[key]=(totals[key]||0)+edge-start;start=edge;}
+    }
+    function finishFocus(now){
+      const end=Math.min(now,started+SESSION);
+      splitTime(started,end,days);started=0;breakUntil=end+5*60000;
+      state.mode=now<breakUntil?'rest':'home';
+    }
+    function clockTick(){
+      const now=Date.now();
+      if(state.mode==='focus'&&now>=started+SESSION){journey=null;finishFocus(now);syncPose();save();render();}
+      if(state.mode==='rest'&&now>=breakUntil){state.mode='home';breakUntil=0;save();render();}
+      updateClock();if($('#wh-calendar').open)updateCalendar(false);
+    }
+    function updateClock(){
+      const now=Date.now(),date=new Date(now),key=dayKey(now);
+      const left=state.mode==='focus'?started+SESSION-now:state.mode==='rest'?breakUntil-now:SESSION;
+      const secs=Math.max(0,Math.ceil(left/1000));
+      $('#wh-timer').textContent=[Math.floor(secs/60),secs%60].map(x=>String(x).padStart(2,'0')).join(':');
+      $('#wh-clock').textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date);
+      $('#wh-date').textContent=key+' · 北京时间';
+      if(key!==lastDay||Math.floor(now/60000)!==lastMinute){lastDay=key;lastMinute=Math.floor(now/60000);draw();}
+    }
+    let lastDay='',lastMinute=-1,selected=dayKey(Date.now()),month=selected.slice(0,7);
+    const calendar=$('#wh-calendar');
+    function timeLabel(ms){const seconds=Math.floor(ms/1000);return seconds>=60?Math.floor(seconds/60)+' 分钟'+(seconds%60?' '+seconds%60+' 秒':''):seconds+' 秒';}
+    function updateCalendar(rebuild=true){
+      if(!calendar.open)return;
+      const totals={...days};
+      if(started)splitTime(started,Math.min(Date.now(),started+SESSION),totals);
+      const today=dayKey(Date.now());
+      const [y,m]=month.split('-').map(Number);
+      const grid=$('#wh-days');
+      if(rebuild||grid.dataset.month!==month){
+        grid.replaceChildren();grid.dataset.month=month;
+        $('#wh-month').textContent=y+' 年 '+m+' 月';
+        const offset=(new Date(Date.UTC(y,m-1,1)).getUTCDay()+6)%7;
+        for(let i=0;i<offset;i++)grid.append(document.createElement('span'));
+        const count=new Date(Date.UTC(y,m,0)).getUTCDate();
+        for(let i=1;i<=count;i++){const b=document.createElement('button');b.type='button';b.dataset.day=month+'-'+String(i).padStart(2,'0');b.textContent=i;grid.append(b);}
+      }
+      for(const b of grid.querySelectorAll('button')){
+        const key=b.dataset.day,ms=totals[key]||0;
+        b.setAttribute('aria-pressed',String(key===selected));b.classList.toggle('logged',ms>=1000);
+        b.setAttribute('aria-current',key===today?'date':'false');
+        b.setAttribute('aria-label',key+'，专注 '+timeLabel(ms));
+      }
+      $('#wh-readout').textContent=selected+'　·　专注 '+timeLabel(totals[selected]||0);
+    }
+    function openCalendar(){selected=dayKey(Date.now());month=selected.slice(0,7);calendar.showModal();updateCalendar();}
+    $('#wh-hotspot').onclick=()=>requestAction('calendar');$('#wh-journal').onclick=openCalendar;
+    $('#wh-close').onclick=()=>calendar.close();
+    $('#wh-days').onclick=e=>{if(e.target.dataset.day){selected=e.target.dataset.day;updateCalendar(false);}};
+    for(const b of calendar.querySelectorAll('[data-step]'))b.onclick=()=>{
+      const [year,index]=month.split('-').map(Number);selected=new Date(Date.UTC(year,index-1+Number(b.dataset.step),1)).toISOString().slice(0,10);
+      month=selected.slice(0,7);updateCalendar();};
+    $('#wh-today').onclick=()=>{selected=dayKey(Date.now());month=selected.slice(0,7);updateCalendar();};
+    const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+    const line=(x,y,x2,y2,c,w=1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();};
+    function tree(x,y,s,color){rect(x-2*s,y,4*s,35*s,'#514c42');for(let i=0;i<4;i++)rect(x-(4+i*3)*s,y+i*7*s,(8+i*6)*s,8*s,color);}
+    const inks={k:'#392a32',h:'#694039',b:'#a75d3c',a:'#d78b50',s:'#dd9670',l:'#ffd4a0',e:'#402f36',p:'#ec9176',v:'#994c40',r:'#dd7351',y:'#f8bb73',j:'#42665e',m:'#74a185',n:'#adc79a',t:'#484653',u:'#647080',z:'#8a6051',w:'#fff2cd'};
+    const hair=[
+      '       kkkk       ','     kkhbbhkk     ','    khbaaabbhk    ','   khbaabbabhhk   ',
+      '   khbbhhhbbhhk   ','  khhbhssslhhhk   ','  khhhslllllshk   ','  khhsllelleslk   ',
+      '   khsllwllwslk   ','    kslplllpsk    ','    khsllsslk     ','     kkssskk      '
+    ];
+    function pixels(x,y,rows,scale=2){rows.forEach((row,i)=>[...row].forEach((c,j)=>{if(inks[c])rect(x+j*scale,y+i*scale,scale,scale,inks[c]);}));}
+    function phase(from,to,t){return ease(Math.max(0,Math.min(1,(t-from)/(to-from))));}
+    function hearthLever(){
+      if(actor.pose!=='fire'||journey.lighting)return 0;
+      return phase(.38,.68,actor.progress)*(1-phase(.72,.96,actor.progress));
+    }
+    function leverKnob(down){return {x:123+Math.round(3*Math.sin(Math.PI*down)),y:168+Math.round(8*down)};}
+    const cupGrip={x:366,y:239};
+    function holdingCup(){return actor.pose==='water'&&actor.progress>=.23&&actor.progress<.85;}
+    function drawCup(x,y,sip){
+      g.save();g.translate(Math.round(x),Math.round(y));
+      rect(-1,-1,4,3,'#ab855f');rect(0,0,2,1,'#695447');
+      for(let col=0;col<6;col++){
+        const y=-Math.round(col*sip*.4);
+        rect(2+col,y-3,1,6,'#ddcda8');rect(2+col,y-4,1,1,'#806154');
+        if(col>=1&&col<=3)rect(2+col,y-2,1,4,'#fff0cb');
+      }
+      g.restore();
+    }
+    function drawResident(){
+      const walking=actor.pose==='walk'&&armchairSit===0,gesture=actor.progress;
+      const working=seat>0.7;
+      const facing=working?'up':actor.face;
+      const cycle=stepDistance*Math.PI*2/36;
+      const gait=walking?Math.cos(cycle)*actor.stride:0;
+      const breath=reduced.matches?0:Math.sin(animTime*2.4);
+      const reach=['window','calendar','fire'].includes(actor.pose)?Math.sin(Math.PI*gesture):0;
+      const drinking=actor.pose==='water';
+      const grip=drinking?phase(.02,.23,gesture)*(1-phase(.85,.99,gesture)):0;
+      const lift=drinking?phase(.26,.49,gesture)*(1-phase(.64,.82,gesture)):0;
+      const lean=Math.round(grip*(1-lift)*2);
+      const bend=actor.pose==='fire'?reach*7:0;
+      const chair=seated();
+      const resting=ease(armchairSit);
+      const fx=Math.round(actor.x+(chair.x-actor.x)*ease(seat)),fy=Math.round(actor.y+(chair.y-actor.y)*ease(seat)-22*resting);
+      g.save();g.translate(fx,fy);
+      g.fillStyle='#392b354a';g.beginPath();g.ellipse(0,22*resting,14,3,0,0,Math.PI*2);g.fill();
+      if(facing==='left')g.scale(-1,1);
+      const profile=facing==='left'||facing==='right',behind=facing==='up';
+      const bob=walking?-Math.round(Math.sin(cycle)**2*actor.stride):Math.round(breath*.55);
+      const bodyY=bob+Math.round(bend+seat*8+lean*.5+resting*6);
+      const hipY=-17+bodyY;
+      function leg(x,side){
+        const forward=gait*side;
+        const lifted=walking?Math.max(0,-side*Math.sin(cycle))*actor.stride:0;
+        const ankleX=x+(profile?Math.round(5*forward):Math.round(2*side*resting));
+        const ankleY=-3-Math.round(3*lifted)+(profile?0:Math.round((behind?-1:1)*forward*2+7*resting));
+        const kneeY=Math.round((hipY+ankleY)/2-3*resting);
+        const kneeX=x+Math.round(profile?(ankleX-x)/2+2*lifted:side*3*resting);
+        const far=profile&&side<0;
+        for(let y=hipY;y<=ankleY;y++){
+          const left=Math.round(y<=kneeY?x+(kneeX-x)*(y-hipY)/(kneeY-hipY):kneeX+(ankleX-kneeX)*(y-kneeY)/(ankleY-kneeY));
+          rect(left,y,5,1,'#384555');rect(left+1,y,3,1,far?'#536270':'#697d8c');
+        }
+        if(resting>.6){rect(kneeX,kneeY-2,6,3,'#536575');rect(kneeX+1,kneeY-2,4,1,'#84909a');}
+        const toe=ankleX+(profile?0:-1);
+        rect(toe,ankleY-1,6,3,far?'#664b42':'#805b48');rect(toe,ankleY+2,7,2,'#3b3035');rect(toe+1,ankleY,3,1,'#b7835f');
+      }
+      if(!working){
+        leg(profile?-5:-8,-1);leg(profile?-1:2,1);
+        rect(-8,hipY-4,16,8,'#384555');rect(-6,hipY-2,12,4,'#596777');
+      }
+      g.translate(lean,bodyY);
+      const arm=(sx,sy,ex,ey,hx,hy)=>{
+        const stroke=(ax,ay,bx,by,w,color)=>{g.strokeStyle=color;g.lineWidth=w;g.lineCap='square';g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();};
+        stroke(sx,sy,ex,ey,6,'#354c48');stroke(sx,sy,ex,ey,4,'#749783');
+        stroke(ex,ey,hx,hy,5,'#405a52');stroke(ex,ey,hx,hy,3,'#9cb395');
+        rect(Math.round(hx)-2,Math.round(hy)-2,5,5,'#dba17d');rect(Math.round(hx)-1,Math.round(hy)-2,3,2,'#ffd3a2');
+      };
+      const swing=walking?Math.round(gait*3):0;
+      let handX=profile?3-swing:11,handY=-19+(profile?0:swing);
+      let elbowX=profile?2-swing:12,elbowY=-24-(working?6:reach*8);
+      if(resting){handX-=7*resting;handY-=2*resting;}
+      if(actor.pose==='window'||actor.pose==='calendar'){handX+=reach*4;handY-=reach*14;}
+      if(actor.pose==='fire'){
+        // 人物两侧朝向共用局部坐标，点火棒始终从身前伸向木柴。
+        const extend=phase(.06,.39,gesture)*(1-phase(.74,.98,gesture));
+        const knob=leverKnob(hearthLever());
+        const targetX=journey.lighting?10:fx-knob.x;
+        const targetY=(journey.lighting?181:knob.y)-fy-bodyY;
+        handX+=extend*(targetX-handX);handY+=extend*(targetY-handY);
+      }
+      if(drinking){
+        handX+=(cupGrip.x-fx-lean-handX)*grip;handY+=(cupGrip.y-fy-bodyY-handY)*grip;
+        handX+=(6-handX)*lift+3*Math.sin(Math.PI*lift);handY+=(-36-handY)*lift;
+        // 两段等长的手臂绕肘折叠，手腕始终跟随杯把。
+        const dx=handX,dy=handY+31,d=Math.hypot(dx,dy);
+        const h=Math.sqrt(Math.max(0,8*8-d*d/4));
+        elbowX=Math.round(dx/2-dy*h/d);elbowY=Math.round(-31+dy/2+dx*h/d);
+      }
+      if(working){handX=13+Math.sin(animTime*4.2)*2;handY=-45+Math.sin(animTime*7)*.9;}
+      if(!profile)arm(-7,-32,-11,-25,-10,-18-swing);
+      const jacket=behind?['   kkkkkk   ','  kvrrrvvk  ',' kjnnmmmjjk ',' kjmnmmmjjk ',' kjmmmjmjjk ',' kjmmjjmjjk ',' kjmjmmmjjk ',' kjnnmmmjjk ','  kjjjjjjk  ']:
+        ['   kkkkkk   ','  kvrryyvk  ',' kjnnmrjjjk ',' kjmnjrvjmk ',' kjmnjrvjmk ',' kjmnjyyjmk ',' kjmmjmjjmk ',' kjnnjmnnjk ','  kjjjjjjk  '];
+      pixels(-12,-35,jacket);
+      if(actor.pose==='fire'&&journey.lighting&&gesture>=.20&&gesture<.84){
+        const length=5+Math.round(9*phase(.20,.50,gesture));
+        const tipX=handX+length,tipY=handY-4;
+        line(handX,handY,tipX,tipY,'#e2b674',2);rect(tipX-1,tipY-1,3,3,'#a75539');
+        if(gesture<.64){rect(tipX-1,tipY-4,3,4,'#ff993d');rect(tipX,tipY-3,2,2,'#ffeca2');}
+      }
+      arm(profile?0:8,-31,elbowX,elbowY,handX,handY);
+      const back=['      kkkkkk      ','    kkhbbbabhk    ','   khbaaabbbhhk   ','  khhbaabbbhhhk   ','  khbbbabbhbbhk   ','  khbbbhhbbbhhk   ','  khhbbhbbbhhhk   ','   khhbbhbhhhk    ','   khhhbbbkhhk    ','    kkbhhhhkk     ','      ksssk       '];
+      const side=['      kkkkkk      ','    khbbbaahkk    ','   khbbbaabbahk   ','  khbbabbbbbaahk  ','  khbbhbbhbhhhhk  ','  khhbbbbhsslsk   ','  khhhbbhsllelk   ','   khhbhsslwslsk  ','   khhhshslplsk   ','    khhhkssslk    ','      kksssk      '];
+      pixels(-18,-55,behind?back:profile?side:hair);
+      if(holdingCup())drawCup(handX,handY,lift);
+      if(working){line(handX,handY,handX-3,handY-6,'#614341',1.5);rect(-9,-18,18,6,'#485664');rect(-9,-12,6,4,'#3b404a');rect(4,-12,6,4,'#3b404a');}
+      g.restore();
+    }
+    function drawSash(){
+      // 两页窗扇向内打开；窗边框和玻璃从同一组铰链转动。
+      const t=ease(sash),w=70-57*t,drop=t*9;
+      for(const [hinge,direction] of [[191,1],[337,-1]]){
+        const edge=hinge+direction*w;
+        const corners=[[hinge,65],[edge,65+drop],[edge,146+drop],[hinge,146]];
+        polygon(corners,'#a4d0d51c');g.strokeStyle='#73583f';g.lineWidth=3;g.beginPath();
+        corners.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke();
+        line(hinge,105,edge,105+drop,'#886b4c',3);line(edge-direction*2,70+drop,edge-direction*2,140+drop,'#bb9466',1);
+        rect(edge-direction*3,135+drop,3,4,'#e3ba78');
+      }
+    }
+    function polygon(points,color){g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
+    function plant(x,y,s=1){
+      g.save();g.translate(x,y);g.scale(s,s);
+      for(let i=0;i<7;i++){const dx=[-14,6,-7,12,-12,8,-2][i],dy=[-19,-30,-32,-18,-11,-10,-24][i];
+        line(0,0,dx,dy,'#465442',1);polygon([[dx,dy],[dx-4,dy-8],[dx+2,dy-7],[dx+5,dy-3]],i%2?'#759269':'#476f5c');rect(dx,dy-6,2,2,'#adc183');}
+      polygon([[-9,-2],[10,-2],[8,10],[-6,10]],'#98604a');rect(-10,-3,21,4,'#db9870');rect(-6,2,3,6,'#c9805e');g.restore();
+    }
+    function landscape(light){
+      g.save();g.beginPath();g.rect(191,65,146,81);g.clip();
+      const night=light==='night',snow=state.weather==='snow',dusk=light==='dusk';
+      const sky=g.createLinearGradient(0,65,0,145);sky.addColorStop(0,night?'#263553':dusk?'#bb8396':'#77adbf');sky.addColorStop(1,night?'#7995a0':dusk?'#ffcb99':'#e2d8b1');g.fillStyle=sky;g.fillRect(191,65,146,81);
+      if(night){for(let i=0;i<12;i++)rect(193+i*12,69+(i*19)%22,1,1,'#d9e4d4');}
+      rect(245,74,10,10,night?'#f9eac7':'#ffe9ad');if(night)rect(250,72,6,8,'#36455e');
+      for(let x=191;x<337;x+=2){let ridge=98+Math.round(7*Math.sin(x*.07)+5*Math.cos(x*.12));rect(x,ridge,2,147-ridge,night?'#55677e':'#909fa7');ridge=111+Math.round(6*Math.sin(x*.11));rect(x,ridge,2,147-ridge,night?'#435c69':'#748b85');}
+      for(let i=0;i<18;i++){const x=189+i*9,y=101+(i*19)%16,h=17+(i*13)%19;
+        for(let j=0;j<h;j+=2){const half=Math.floor(j*.23)+(j%8<3?0:2);rect(x-half,y+j,half*2+1,2,night?'#294c55':'#3e6860');if(snow&&j%8<3)rect(x-half,y+j,half+1,2,'#dbe1cf');}}
+      for(let x=191;x<338;x+=2){const y=136+Math.floor(3*Math.sin(x*.08));rect(x,y,2,146-y,snow?'#e3e6d7':'#829571');}
+      if(state.weather!=='clear')for(let i=0;i<32;i++){const phase=reduced.matches?0:animTime;
+        let x=192+(145*100+(29*i)+(snow?3*Math.sin(phase+i):-phase*7)%145)%145,y=65+((17*i)+phase*(snow?8+i%4:54+i%10))%80;if(snow)rect(x,y,2,2,'#f2efe0');else line(x,y,x-2,y+5,'#dbe9e788');}
+      g.restore();
+    }
+    function details(light){
+      // 纹理固定在世界坐标上，翻动日历或切换天气时木纹保持原位。
+      let seed=121;function rnd(n){seed=(seed*1664525+1013904223)>>>0;return Math.floor(seed/4294967296*n);}
+      for(let i=0;i<180;i++){let x=42+rnd(465),y=164+rnd(131);if((x<140&&y<283)||(x>141&&x<354&&y>215&&y<287)||(x>360&&y<277))continue;rect(x,y,3+rnd(15),1,i%4?'#95664065':'#e5b781');}
+      rect(29,32,503,11,'#493640');rect(31,33,499,3,'#bc8260');rect(34,39,490,3,'#815745');rect(34,43,490,5,'#59433866');
+      for(const x of [36,355,516]){rect(x,44,5,110,'#6e4b42');rect(x+1,44,1,109,'#c38e61');} 
+      for(let i=0;i<24;i++){const x=146+i*8;rect(x,224,3,2,'#716950');rect(x,275,3,2,'#716950');}
+      for(let i=0;i<7;i++){const x=166+i*26,y=251;polygon([[x-10,y],[x,y-8],[x+10,y],[x,y+8]],'#58776e');polygon([[x-6,y],[x,y-4],[x+6,y],[x,y+4]],'#e4c58f');rect(x-1,y-1,3,3,'#be775c');}
+      for(const y of [231,268])for(let x=153;x<341;x+=9){rect(x,y,4,1,'#d9c59a');rect(x+2,y+1,2,1,'#c08864');}
+      rect(60,128,67,4,'#b38564');rect(54,124,80,4,'#d3a77e');rect(55,132,77,2,'#593f40');
+      for(let i=0;i<17;i++){const x=65+rnd(50),y=68+rnd(50);rect(x,y,4+rnd(8),1,'#b2a18a');}
+      const tending=actor.pose==='fire';
+      const flame=tending?(journey.lighting?phase(.54,.84,actor.progress):1-phase(.5,.84,actor.progress)):Number(state.fire);
+      line(72,179,106,175,'#71483a',3);
+      if(flame>0){
+        const flicker=reduced.matches?0:Math.round(2*Math.sin(animTime*5.4)+Math.sin(animTime*9));
+        g.save();g.globalAlpha=flame;
+        const glow=g.createRadialGradient(91,171,4,91,171,60);glow.addColorStop(0,'#ffac4655');glow.addColorStop(1,'#ffad4200');g.fillStyle=glow;g.fillRect(34,110,120,121);
+        g.translate(0,177*(1-flame));g.scale(1,flame);
+        polygon([[69,177],[72,164],[77,170],[79,155],[85,164],[87,151],[94,161],[99,145+flicker],[105,160],[111,157],[115,177]],'#f79042');
+        polygon([[78,175],[82,163],[87,171],[93,157-flicker],[98,169],[104,161],[108,176]],'#ffe59b');g.restore();}
+      const knob=leverKnob(hearthLever());
+      rect(119,170,5,5,'#4e4037');line(120,172,knob.x,knob.y,'#c69959',2);
+      rect(knob.x-2,knob.y-2,4,4,'#ad7d4f');rect(knob.x-1,knob.y-2,2,1,'#f2cf85');
+      for(let i=0;i<10;i++){let x=391+8*i;rect(x+1,80,4,1,'#e5c798');rect(x+1,85,3,1,'#594743');}
+      plant(486,55,.66);plant(211,150,.52);plant(384,233,.86);
+      const bagX=485;rect(bagX,260,26,19,'#755547');rect(bagX-2,257,30,5,'#b78d59');for(let y=264;y<278;y+=4)for(let x=486;x<510;x+=5)rect(x+(y%8?1:0),y,3,2,'#be955f');
+      polygon([[489,257],[487,244],[494,247],[498,255],[502,239],[509,234],[506,257]],'#58846a');rect(503,245,2,7,'#a4ac78');
+      for(const [x,y] of [[179,55],[344,55]]){rect(x-6,y,15,3,'#684a3f');rect(x,y+12,2,26,'#dfbe96');rect(x-2,y+51,8,3,'#c18d53');}
+      rect(451,137,5,12,'#79695f');line(453,136,455,125,'#cc8e5d',2);line(452,137,450,127,'#556e6d',2);
+      rect(371,158,120,1,'#be9065');rect(469,186,21,1,'#85634d');rect(476,190,6,2,'#ddae63');
+      // 壁炉旁的柴堆与地上的软阴影。
+      rect(127,188,41,4,'#66473365');
+      for(const [x,y] of [[129,180],[142,181],[135,173]]){
+        polygon([[x,y],[x+11,y-4],[x+17,y-2],[x+17,y+3],[x+6,y+8],[x,y+6]],'#72503e');
+        rect(x+1,y+1,7,6,'#c89566');rect(x+3,y+2,3,3,'#8c6248');line(x+8,y,x+15,y-2,'#a77956');}
+      // 壁挂时钟指针跟随北京时间。
+      const now=new Date(Date.now()+OFFSET), cx=156,cy=70;
+      g.fillStyle='#5b4042';g.beginPath();g.arc(cx,cy,12,0,Math.PI*2);g.fill();
+      g.fillStyle='#d1ae75';g.beginPath();g.arc(cx,cy,10,0,Math.PI*2);g.fill();
+      g.fillStyle='#f9e3b3';g.beginPath();g.arc(cx,cy,8,0,Math.PI*2);g.fill();
+      for(const [h,r] of [[now.getUTCMinutes()/60,7],[(now.getUTCHours()%12+now.getUTCMinutes()/60)/12,5]]){
+        const a=h*Math.PI*2;line(cx,cy,cx+Math.round(r*Math.sin(a)),cy-Math.round(r*Math.cos(a)),'#5c4842',1.5);}
+      // 旧铜壶、花瓶与夹在书边的红色书签。
+      rect(391,110,23,7,'#936a50');rect(393,106,19,4,'#bc9163');rect(398,103,10,3,'#bca477');
+      rect(422,103,6,13,'#937869');rect(420,110,10,7,'#b9c8ae');line(425,103,424,95,'#6a8058');rect(421,92,5,4,'#ce8777');
+      g.save();g.translate(Math.round(28*ease(seat)),Math.round(7*ease(seat)));rect(400,146,3,5,'#a44e42');rect(404,141,10,1,'#c5ad83');rect(404,145,7,1,'#c5ad83');g.restore();
+      for(const x of [419,424,429,434,439]){rect(x,173,2,19,'#7a926e');rect(x,173,1,18,'#c6c499');}
+      rect(418,171,26,3,'#725942');rect(417,191,28,3,'#6d523d');
+      // 琥珀色台灯在桌面形成局部光斑。
+      const deskGlow=g.createRadialGradient(477,134,1,477,134,39);deskGlow.addColorStop(0,'#ffe6a54d');deskGlow.addColorStop(1,'#ffca8000');
+      g.fillStyle=deskGlow;g.fillRect(438,96,80,79);
+      polygon([[466,118],[470,111],[481,111],[487,119],[489,125],[463,125]],'#9d764f');
+      polygon([[467,118],[471,112],[480,112],[486,123],[465,123]],'#eec48a');rect(463,124,26,2,'#fce0a5');line(482,126,482,134,'#986f52');rect(481,134,3,2,'#c19359');
+      pixels(48,191,['    hh     hh    ','   hbabhhhbah    ','   hbabaaaabh    ','  hbaaabbaabbhh  ','  hbskssksbbabakh','   hssssssbbaaabh','   hhbbaaabbbbbhh','    hhhhbbbaahh  ','       hhhhhhh   '],1);
+      // 吊起的草药与束口的麻绳。
+      for(const [x,y] of [[361,71],[370,64]]){line(x,52,x,y+3,'#a3855c');for(let i=0;i<4;i++){
+        polygon([[x,y+i*3],[x-4,y+i*3+2],[x-6,y+i*3-3]],'#607b57');polygon([[x,y+i*3],[x+4,y+i*3-2],[x+4,y+i*3+3]],'#8b9b69');}rect(x-2,y-4,4,2,'#d6ac77');}
+      // 纸质挂历，装订圈、当天日期与金属挂钩。
+      rect(137,91,37,47,'#4d383c');rect(139,93,33,42,'#e9cb9a');rect(139,93,33,10,'#a24b42');rect(140,105,30,26,'#fff0c8');
+      rect(145,90,2,7,'#514b4b');rect(165,90,2,7,'#514b4b');g.fillStyle='#63453e';g.textAlign='center';g.font='bold 18px monospace';g.fillText(dayKey(Date.now()).slice(-2),155,124);g.textAlign='start';
+    }
+    function drawArmchair(){
+      rect(65,278,57,5,'#644e3b55');
+      for(const x of [68,113]){rect(x,266,6,16,'#594333');rect(x+1,269,2,11,'#916841');}
+      rect(64,218,59,51,'#6f5040');rect(67,209,53,31,'#966e56');
+      rect(70,206,47,4,'#c79770');rect(69,210,49,25,'#cba57e');
+      rect(72,212,43,2,'#e0ba8e');rect(70,233,47,4,'#a37b60');
+      polygon([[95,215],[109,217],[111,224],[107,232],[92,229],[90,222]],'#67755d');
+      polygon([[95,216],[108,218],[109,224],[106,229],[93,227],[92,222]],'#9aa889');
+      rect(98,221,2,2,'#ead6a5');rect(102,224,2,2,'#ead6a5');
+      rect(69,238,48,18,'#a4775e');rect(71,237,44,11,'#d9b38a');
+      rect(71,248,44,4,'#c59a71');rect(69,256,49,8,'#9b7054');
+      for(const x of [62,113]){rect(x,229,11,32,'#88644e');rect(x+1,226,10,7,'#c69a72');rect(x+2,227,8,2,'#edc79a');}
+      // 毯子搭在左扶手上，保留可见的座面和前沿。
+      rect(64,224,13,7,'#ae6656');rect(64,231,12,24,'#a45d50');
+      for(let y=226;y<255;y+=6)rect(64,y,12,2,'#dbac80');
+      for(let x=66;x<76;x+=5){rect(x,225,1,30,'#dc9d77');rect(x,255,2,3,'#f0c49e');}
+    }
+    function draw(){
+      const hour=new Date(Date.now()+OFFSET).getUTCHours();
+      const light=state.light==='auto'?(hour<6||hour>=19?'night':hour>=17?'dusk':'day'):state.light;
+      const sky=light==='night'?'#263b51':light==='dusk'?'#bb8483':'#8fbdc1';
+      rect(0,0,560,320,light==='night'?'#243b3b':'#425849');
+      for(let i=0;i<9;i++)tree(i*76-20,12+(i%3)*8,2.5,'#28463d');
+      rect(28,35,505,272,'#312e2a');rect(35,43,491,115,light==='night'?'#7e6957':'#a18b6e');
+      for(let y=45;y<154;y+=14){line(36,y,525,y,'#665946',2);line(36,y+2,525,y+2,'#b49a75');}
+      rect(35,158,491,141,'#b99063');for(let y=166;y<298;y+=18){rect(35,y,491,2,'#987348');for(let x=35+((y/18|0)%2)*47;x<525;x+=94)rect(x,y-16,1,16,'#a67d50');}
+      rect(34,155,492,7,'#504634');rect(34,44,8,254,'#70543c');rect(518,44,8,254,'#70543c');
+      rect(184,58,160,95,'#493d37');rect(191,65,146,81,sky);
+      landscape(light);
+      drawSash();
+      rect(178,59,10,94,'#b6bc9b');rect(340,59,10,94,'#b6bc9b');rect(182,59,3,94,'#d2c9a9');rect(343,59,3,94,'#d2c9a9');rect(178,151,173,6,'#d0a773');
+      rect(62,59,63,102,'#665f55');for(let y=63;y<152;y+=16)for(let x=63+(y%32===15?10:0);x<121;x+=22){rect(x,y,20,13,'#8c8472');rect(x+2,y+2,17,2,'#a19984');}
+      rect(55,125,77,15,'#4a443b');rect(61,140,65,47,'#50483e');rect(67,145,53,36,'#312d2a');rect(51,184,87,9,'#8b8170');rect(57,191,76,5,'#615746');
+      rect(142,220,209,63,'#727c6b');rect(148,226,197,51,'#9eaa8e');rect(155,232,183,39,'#b8bea0');rect(166,238,162,27,'#99a68b');for(let x=148;x<347;x+=9){rect(x,216,3,4,'#bfc4a7');rect(x,283,3,4,'#bfc4a7');}
+      rect(382,61,105,62,'#5e4b39');rect(387,65,95,23,'#897252');rect(386,91,97,4,'#c39c68');rect(387,96,96,22,'#897252');
+      for(let i=0;i<10;i++)rect(391+i*8,69+(i%3)*3,6,19-(i%3)*3,['#b7b98c','#b07862','#729093','#c3ad82'][i%4]);
+      rect(395,101,29,16,'#b09b72');rect(434,103,12,14,'#b4bfa1');rect(461,102,13,15,'#d6bb8d');
+      rect(363,153,141,12,'#5d4833');rect(367,149,133,9,'#d2ad76');rect(371,166,8,56,'#75573b');rect(487,166,8,56,'#75573b');rect(465,166,29,38,'#ae8757');rect(469,171,22,2,'#7a5c3a');rect(477,177,5,3,'#e2c697');
+      g.save();g.translate(Math.round(28*ease(seat)),Math.round(7*ease(seat)));rect(381,139,39,10,'#eee0b6');rect(399,139,2,10,'#ad9a76');rect(384,142,12,1,'#bca884');rect(403,142,12,1,'#bca884');g.restore();rect(455,139,9,10,'#b9c5b6');rect(464,141,4,5,'#b9c5b6');rect(456,136,7,3,'#7b6250');
+      rect(464,144,23,5,'#645b40');rect(474,122,4,23,'#797251');rect(465,117,22,10,'#d9b26b');rect(470,113,12,5,'#d9b26b');
+      if(state.mode==='focus'){g.fillStyle='#f4d79135';g.fillRect(448,127,53,21);rect(470,120,13,6,'#f6d797');}
+      rect(415,193,33,13,'#5f6350');rect(419,172,25,26,'#a7af88');rect(419,204,5,18,'#65543d');rect(439,204,5,18,'#65543d');
+      rect(143,103,25,32,'#5d5144');rect(146,106,19,27,'#e6d4aa');rect(146,106,19,6,'#ac7660');for(let yy=116;yy<129;yy+=5)for(let xx=150;xx<163;xx+=5)rect(xx,yy,2,2,'#8b9777');
+      rect(368,242,36,8,'#ae865b');rect(374,250,6,27,'#77583c');rect(394,250,6,27,'#77583c');rect(378,227,17,15,'#b4bea0');rect(382,220,3,8,'#568066');rect(385,216,10,7,'#719876');rect(375,216,9,8,'#59836a');
+      details(light);
+      // 休息角的水壶与杯子，端起时桌面留空。
+      rect(395,235,8,7,'#a4bbbe');rect(395,233,6,3,'#d5dfcf');rect(401,233,4,4,'#8a9e9a');
+      if(!holdingCup())drawCup(cupGrip.x,cupGrip.y,0);
+      if(seat>0){
+        const push=Math.round((1-ease(seat))*5);
+        rect(416,192+push,33,4,'#6a503d');
+      }
+      const behindArmchair=actor.y<255;
+      if(behindArmchair)drawResident();
+      drawArmchair();
+      if(!behindArmchair)drawResident();
+      if(seat>.45){
+        g.save();g.globalAlpha=ease((seat-.45)/.55);
+        rect(419,178,24,3,'#94714c');rect(418,180,3,19,'#7f6348');rect(440,180,3,19,'#7f6348');
+        for(let x=423;x<440;x+=5)rect(x,181,2,12,'#b5a87b');
+        g.restore();
+      }
+      if(light==='night'||light==='dusk'){const shade=g.createLinearGradient(0,20,490,250);shade.addColorStop(0,light==='night'?'#302b5638':'#bd655b20');shade.addColorStop(1,'#80593005');g.fillStyle=shade;g.fillRect(35,44,483,254);}
+      ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,560,320);
+      const zoom=ease(camera);
+      ctx.drawImage(scene,278*zoom,60*zoom,560-278*zoom,320-159*zoom,0,0,560,320);
+      if(canvas.dataset.mode!==state.mode+state.weather+light){canvas.dataset.mode=state.mode+state.weather+light;canvas.setAttribute('aria-label',`${state.mode==='focus'?'书桌近景':state.mode==='rest'?'主人公起身休息':'像素木屋全景'}，${state.weather==='rain'?'雨天':state.weather==='snow'?'雪天':'晴天'}，${light==='night'?'夜晚':light==='dusk'?'黄昏':'白天'}。`);}
+    }
+    function render(){
+      const focusing=state.mode==='focus', resting=state.mode==='rest';
+      $('#wh-mode-label').textContent=focusing?'书桌 · 专注中':resting?'休息中':'窗边书房';
+      $('#wh-task').textContent=focusing?'在书桌前坐一会儿':resting?'起身活动，喝口水。':'准备好就坐下吧。';
+      $('#wh-hint').textContent=focusing?'提前收工也会记下已用时间。':resting?'休息结束后，可以再次落座。':'点墙上的挂历，翻看每天的专注时间。';
+      $('#wh-action').textContent=focusing?'结束专注并休息':resting?'结束休息':'坐下专注';
+      $('#wh-session-note').textContent='专注 45 分钟 · 休息 5 分钟';
+      $('#wh-hotspot').hidden=focusing||camera>0.01;
+      for(const el of ['#wh-window','#wh-fire','#wh-water'])$(el).disabled=focusing;
+      updateClock();
+      $('#wh-weather').value=state.weather;$('#wh-light').value=state.light;
+      $('#wh-fire').textContent='壁炉：'+(state.fire?'点亮':'熄灭');$('#wh-fire').setAttribute('aria-pressed',String(state.fire));
+      $('#wh-window').textContent='窗户：'+(state.window?'打开':'关闭');$('#wh-window').setAttribute('aria-pressed',String(state.window));
+      syncAudio();
+      draw();
+    }
+    function save(){
+      const saved={...state,days:{...days},started,breakUntil,revision:Math.max(Date.now(),revision+1)};
+      revision=saved.revision;
+      try{localStorage.setItem('warm-house-journal-v2',JSON.stringify(saved));}catch{}
+      window.openai?.setWidgetState?.({modelContent:{concept:'栖时 Warm House',mode:state.mode,weather:state.weather,light:state.light},privateContent:saved})?.catch(()=>{});
+    }
+    function set(k,v){state[k]=v;render();save();}
+    $('#wh-action').addEventListener('click',()=>{
+      if(state.mode==='focus'){
+        journey=null;finishFocus(Date.now());seatTarget=0;actor.pose='rise';$('#wh-motion').textContent='收起书本，起身休息';
+        if(seat===0)requestAction('water');
+        save();render();updateCalendar();return;
+      }
+      if(state.mode==='rest'){state.mode='home';breakUntil=0;save();render();return;}
+      requestAction('desk');
+    });
+    $('#wh-weather').addEventListener('change',e=>set('weather',e.target.value));$('#wh-light').addEventListener('change',e=>set('light',e.target.value));
+    $('#wh-fire').onclick=()=>requestAction('fire');$('#wh-window').onclick=()=>requestAction('window');$('#wh-water').onclick=()=>requestAction('water');
+    window.addEventListener('openai:set_globals',e=>{const prior=state.mode;hydrate(e.detail?.globals?.widgetState?.privateContent);if(prior!==state.mode)syncPose();clockTick();render();updateCalendar();});
+    syncPose();render();clockTick();setInterval(clockTick,1000);requestAnimationFrame(animate);
+    window.addEventListener('storage',e=>{if(e.key==='warm-house-journal-v2'&&e.newValue){hydrate(JSON.parse(e.newValue));syncPose();render();updateCalendar();}});
+  })();
+  </script>
+</div>
+</body></html>

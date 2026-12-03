@@ -1,0 +1,47 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({channel:'msedge',headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1050,height:780}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.clock.install({time:new Date('2026-12-01T23:59:20+08:00')});
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
+  const win=page.locator('#wh-window'), fire=page.locator('#wh-fire');
+  await win.click();
+  assert.equal(await win.getAttribute('aria-pressed'),'false','窗户必须等人物走近后才打开');
+  await page.clock.runFor(350);
+  await fire.click();
+  assert.match(await page.innerText('#wh-motion'),/拨动.*把手/);
+  await page.clock.runFor(4800);
+  assert.equal(await win.getAttribute('aria-pressed'),'false');
+  assert.equal(await fire.getAttribute('aria-pressed'),'false');
+  await fire.click();
+  assert.match(await page.innerText('#wh-motion'),/火柴/);
+  await page.clock.runFor(2400);
+  assert.equal(await fire.getAttribute('aria-pressed'),'true');
+  await win.click(); await win.click();
+  await page.clock.runFor(4500);
+  assert.equal(await win.getAttribute('aria-pressed'),'true');
+  await page.click('#wh-action');await page.clock.runFor(5000);
+  assert.match(await page.innerText('#wh-mode-label'),/专注中/);
+  await page.clock.fastForward(60000);await page.reload();
+  assert.match(await page.innerText('#wh-mode-label'),/专注中/);
+  await page.screenshot({path:'test-results/motion-desk.png'});
+  await page.click('#wh-action');await page.clock.runFor(4500);
+  assert.match(await page.innerText('#wh-mode-label'),/休息/);
+  await page.click('#wh-hotspot');await page.clock.runFor(5000);
+  assert.equal(await page.locator('#wh-calendar').evaluate(d=>d.open),true);
+  assert.match(await page.innerText('#wh-readout'),/专注 [1-9]/);
+  await page.click('#wh-close');
+  const box=await page.locator('#wh-canvas').boundingBox();
+  await page.mouse.click(box.x+box.width*.52,box.y+box.height*.85);
+  await page.clock.runFor(400);
+  await page.screenshot({path:'test-results/motion-walk.png'});
+  await page.clock.runFor(4500);
+  assert.deepEqual(errors,[]);
+  console.log('通过：抵达后开窗、途中改道、重复点击、书桌落座、刷新恢复、离座、挂历和地面行走');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});
